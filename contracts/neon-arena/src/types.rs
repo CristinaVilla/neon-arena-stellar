@@ -1,0 +1,52 @@
+use soroban_sdk::{contracttype, Address, BytesN, Vec};
+
+/// Available game modes.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum GameMode {
+    Pvp,
+    Pve,
+}
+
+/// Current match lifecycle.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum MatchStatus {
+    Waiting,
+    Active,
+    Completed,
+    Cancelled,
+}
+
+/// Actions available to players.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum GameAction {
+    Capture,
+    Shield,
+    Recharge,
+}
+
+/// Persistent information about a player in a match.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PlayerState {
+    pub address: Address,
+    pub rounds_won: u32,
+    pub energy: u32,
+    pub commitment: Option<BytesN<32>>,
+    pub revealed_action: u32,
+}
+
+/// Main match information.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct GameMatch {
+    pub match_id: u64,
+    pub mode: GameMode,
+    pub status: MatchStatus,
+    pub players: Vec<PlayerState>,
+    pub current_round: u32,
+    pub max_rounds: u32,
+    pub winner: Option<Address>,
+}
