@@ -133,6 +133,14 @@
                   },
                   {
                     "key": {
+                      "symbol": "phase_deadline"
+                    },
+                    "val": {
+                      "u32": 0
+                    }
+                  },
+                  {
+                    "key": {
                       "symbol": "players"
                     },
                     "val": {
@@ -178,6 +186,18 @@
                               }
                             }
                           ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "key": {
+                      "symbol": "round_phase"
+                    },
+                    "val": {
+                      "vec": [
+                        {
+                          "symbol": "Commit"
                         }
                       ]
                     }
@@ -266,6 +286,14 @@
                   },
                   {
                     "key": {
+                      "symbol": "phase_deadline"
+                    },
+                    "val": {
+                      "u32": 0
+                    }
+                  },
+                  {
+                    "key": {
                       "symbol": "players"
                     },
                     "val": {
@@ -311,6 +339,18 @@
                               }
                             }
                           ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "key": {
+                      "symbol": "round_phase"
+                    },
+                    "val": {
+                      "vec": [
+                        {
+                          "symbol": "Commit"
                         }
                       ]
                     }

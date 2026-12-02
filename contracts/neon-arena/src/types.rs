@@ -18,6 +18,14 @@ pub enum MatchStatus {
     Cancelled,
 }
 
+/// Current phase of a game round.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum RoundPhase {
+    Commit,
+    Reveal,
+}
+
 /// Actions available to players.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -35,6 +43,7 @@ pub struct PlayerState {
     pub rounds_won: u32,
     pub energy: u32,
     pub commitment: Option<BytesN<32>>,
+    /// 0 = not revealed, 1 = Capture, 2 = Shield, 3 = Recharge.
     pub revealed_action: u32,
 }
 
@@ -48,5 +57,8 @@ pub struct GameMatch {
     pub players: Vec<PlayerState>,
     pub current_round: u32,
     pub max_rounds: u32,
+    pub round_phase: RoundPhase,
+    /// Ledger sequence at which the current phase expires.
+    pub phase_deadline: u32,
     pub winner: Option<Address>,
 }

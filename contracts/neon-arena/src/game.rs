@@ -71,3 +71,22 @@ pub fn determine_winner(player_one_rounds: u32, player_two_rounds: u32) -> u32 {
         0
     }
 }
+
+/// Converts a game action into its canonical commitment code.
+pub fn action_to_code(action: &GameAction) -> u32 {
+    match action {
+        GameAction::Capture => 1,
+        GameAction::Shield => 2,
+        GameAction::Recharge => 3,
+    }
+}
+
+/// Converts a commitment code into a game action.
+pub fn code_to_action(code: u32) -> Result<GameAction, GameError> {
+    match code {
+        1 => Ok(GameAction::Capture),
+        2 => Ok(GameAction::Shield),
+        3 => Ok(GameAction::Recharge),
+        _ => Err(GameError::InvalidAction),
+    }
+}

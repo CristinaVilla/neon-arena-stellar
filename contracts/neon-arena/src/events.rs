@@ -26,10 +26,10 @@ pub struct MatchStarted {
     pub match_id: u64,
 }
 
-/// Emitted when a player submits an action.
+/// Emitted when a player submits a commitment for the current round.
 #[contractevent]
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub struct ActionSubmitted {
+pub struct CommitSubmitted {
     #[topic]
     pub match_id: u64,
     pub player: Address,

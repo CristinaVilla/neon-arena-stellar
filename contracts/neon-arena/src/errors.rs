@@ -23,4 +23,11 @@ pub enum GameError {
     AlreadyInitialized = 16,
     NotInitialized = 17,
     CounterOverflow = 18,
+    MatchNotInCommitPhase = 19,
+    CommitAlreadySubmitted = 20,
+    PhaseExpired = 21,
+    MatchNotInRevealPhase = 22,
+    AlreadyRevealed = 23,
+    InvalidCommitment = 24,
+    PhaseNotExpired = 25,
 }
