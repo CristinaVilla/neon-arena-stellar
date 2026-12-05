@@ -47,6 +47,21 @@ pub struct PlayerState {
     pub revealed_action: u32,
 }
 
+/// Result of a completed round.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RoundResult {
+    pub round: u32,
+    pub player_one_action: GameAction,
+    pub player_two_action: GameAction,
+    pub player_one_valid: bool,
+    pub player_two_valid: bool,
+    /// None represents a draw.
+    pub winner: Option<Address>,
+    pub player_one_energy: u32,
+    pub player_two_energy: u32,
+}
+
 /// Main match information.
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -61,4 +76,6 @@ pub struct GameMatch {
     /// Ledger sequence at which the current phase expires.
     pub phase_deadline: u32,
     pub winner: Option<Address>,
+    /// Persistent history of completed rounds.
+    pub round_history: Vec<RoundResult>,
 }

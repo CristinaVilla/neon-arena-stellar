@@ -11,21 +11,35 @@ pub enum DataKey {
     MatchCounter,
 }
 
-/// Initial TTL policy.
-///
-/// Values are measured in ledgers, not seconds or days.
-/// These values must be calibrated before Testnet deployment.
+/// TTL renewal policy. Values are measured in ledgers, not seconds or days.
+pub const INSTANCE_TTL_THRESHOLD: u32 = 100_000;
+pub const INSTANCE_TTL_EXTEND_TO: u32 = 120_000;
+
 pub const MATCH_TTL_THRESHOLD: u32 = 100_000;
 pub const MATCH_TTL_EXTEND_TO: u32 = 120_000;
+
+/// Keeps the contract's shared configuration and counter available.
+pub fn extend_instance_ttl(env: &Env) {
+    env.storage()
+        .instance()
+        .extend_ttl(INSTANCE_TTL_THRESHOLD, INSTANCE_TTL_EXTEND_TO);
+}
 
 /// Stores the contract administrator in instance storage.
 pub fn set_admin(env: &Env, admin: &Address) {
     env.storage().instance().set(&DataKey::Admin, admin);
+    extend_instance_ttl(env);
 }
 
-/// Retrieves the contract administrator.
+/// Retrieves the contract administrator and renews shared instance storage.
 pub fn get_admin(env: &Env) -> Option<Address> {
-    env.storage().instance().get(&DataKey::Admin)
+    let admin = env.storage().instance().get(&DataKey::Admin);
+
+    if admin.is_some() {
+        extend_instance_ttl(env);
+    }
+
+    admin
 }
 
 /// Stores a match using persistent storage and extends its TTL.
@@ -50,11 +64,6 @@ pub fn get_match(env: &Env, match_id: u64) -> Option<GameMatch> {
     }
 
     game_match
-}
-
-/// Checks whether a match exists in persistent storage.
-pub fn has_match(env: &Env, match_id: u64) -> bool {
-    env.storage().persistent().has(&DataKey::Match(match_id))
 }
 
 /// Stores the current match counter.
