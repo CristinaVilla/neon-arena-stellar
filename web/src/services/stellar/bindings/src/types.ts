@@ -6,6 +6,19 @@
   { tag: "Pvp"; values: void } |
   { tag: "Pve"; values: void };
 
+  /**
+ * Result of a completed round.
+ */
+export interface RoundResult {
+  round: number;
+  player_one_action: GameAction;
+  player_two_action: GameAction;
+  player_one_valid: boolean;
+  player_two_valid: boolean;
+  winner: string | null;
+  player_one_energy: number;
+  player_two_energy: number;
+}
 /**
  * Main match information.
  */
@@ -19,6 +32,7 @@ export interface GameMatch {
    */
   phase_deadline: number;
   players: Array<PlayerState>;
+  round_history: Array<RoundResult>;
   round_phase: RoundPhase;
   status: MatchStatus;
   winner: string | null;

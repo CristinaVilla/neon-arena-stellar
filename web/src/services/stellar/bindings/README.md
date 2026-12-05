@@ -1,40 +1,9 @@
-# neon-arena Contract Bindings
+# NEON ARENA contract bindings
 
-TypeScript bindings for the neon-arena Stellar smart contract.
+This folder contains the TypeScript Soroban client used by the frontend.
 
-## Installation
+The client ABI must match the deployed contract WASM. Whenever a public contract method or a `#[contracttype]` structure changes, rebuild the Rust contract and regenerate these bindings from that exact WASM before deploying the frontend.
 
-```bash
-npm install
-```
+The current client includes the `GameMatch.round_history` and `RoundResult` contract types, plus `create_pvp_match` and `create_pve_match`.
 
-## Build
-
-```bash
-npm run build
-```
-
-## Usage
-
-```typescript
-import { Client } from "./src";
-
-const client = new Client({
-  contractId: "YOUR_CONTRACT_ID",
-  rpcUrl: "https://soroban-testnet.stellar.org:443",
-  networkPassphrase: "Test SDF Network ; September 2015",
-});
-
-// Call contract methods
-// const result = await client.methodName();
-```
-
-## Generated Files
-
-- `src/index.ts` - Entry point exporting the Client
-- `src/types.ts` - Type definitions for contract structs, enums, and unions
-- `src/contract.ts` - Client implementation
-- `tsconfig.json` - TypeScript configuration
-- `package.json` - NPM package configuration
-
-This package was generated using the Js-Stellar-SDK contract binding generator.
+The contract ID and Testnet RPC configuration are maintained in `web/src/services/stellar/config.ts`.
