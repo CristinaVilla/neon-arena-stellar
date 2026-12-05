@@ -29,6 +29,12 @@ const en = {
         victories: 'Victories',
         points: 'Points',
         viewRanking: 'VIEW LEADERBOARD',
+        onChainTitle: 'ON-CHAIN RESULTS',
+        onChainDescription: 'Actions, energy, and round results are verified and stored by the Soroban contract.',
+        maxRounds: 'Maximum rounds',
+        initialEnergy: 'Starting energy',
+        maxEnergy: 'Maximum energy',
+        startArena: 'ENTER THE ARENA',
     },
     modes: {
         title: 'SELECT YOUR MODE',
@@ -86,6 +92,8 @@ const en = {
         connectWallet: 'CONNECT WALLET',
         disconnectWallet: 'DISCONNECT',
         testnetRequired: 'Switch your wallet network to Stellar Testnet.',
+        startMatch: 'START MATCH',
+        creatingMatch: 'CREATING MATCH...'
     },
 };
 

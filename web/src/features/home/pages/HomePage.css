@@ -421,6 +421,14 @@
   letter-spacing: 1px;
 }
 
+.home-profile-description {
+  max-width: 44ch;
+  margin: 0 0 22px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
 .home-profile-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

@@ -173,25 +173,28 @@ function HomePage() {
 
         <article className="home-profile-panel">
           <span className="home-section-eyebrow">{t('home.playerProfile')}</span>
-          <h2>NEON RIDER</h2>
+          <h2>{t('home.onChainTitle')}</h2>
+          <p className="home-profile-description">
+            {t('home.onChainDescription')}
+          </p>
 
           <div className="home-profile-stats">
             <div>
-              <strong>24</strong>
-              <span>{t('home.matches')}</span>
+              <strong>5</strong>
+              <span>{t('home.maxRounds')}</span>
             </div>
             <div>
-              <strong>18</strong>
-              <span>{t('home.victories')}</span>
+              <strong>6</strong>
+              <span>{t('home.initialEnergy')}</span>
             </div>
             <div>
-              <strong>12.5K</strong>
-              <span>{t('home.points')}</span>
+              <strong>10</strong>
+              <span>{t('home.maxEnergy')}</span>
             </div>
           </div>
 
-          <Link to="/leaderboard" className="home-ranking-link">
-            {t('home.viewRanking')} →
+          <Link to="/modes" className="home-ranking-link">
+            {t('home.startArena')} →
           </Link>
         </article>
       </section>
