@@ -1,7 +1,8 @@
 use soroban_sdk::{testutils::Address as AddressTestUtils, Address, Env};
 
 use crate::game::{
-    apply_energy, determine_winner, resolve_round, validate_action, CAPTURE_COST, INITIAL_ENERGY,
+    apply_energy, choose_ai_action, determine_winner, resolve_round,
+    resolve_round_with_energy, validate_action, CAPTURE_COST, INITIAL_ENERGY,
     MAX_ENERGY, RECHARGE_AMOUNT, SHIELD_COST,
 };
 use crate::types::{GameAction, PlayerState};
@@ -106,3 +107,63 @@ fn test_determine_match_winner() {
     assert_eq!(determine_winner(1, 4), 2);
     assert_eq!(determine_winner(2, 2), 0);
 }
+
+#[test]
+fn test_unaffordable_capture_loses_round_without_rejecting_reveal() {
+    let env = soroban_sdk::Env::default();
+    let player_one = create_player(&env, 1);
+    let player_two = create_player(&env, 6);
+
+    assert_eq!(
+        resolve_round_with_energy(
+            &player_one,
+            &player_two,
+            &GameAction::Capture,
+            &GameAction::Recharge,
+        ),
+        2,
+    );
+}
+
+#[test]
+fn test_two_unaffordable_actions_result_in_draw() {
+    let env = soroban_sdk::Env::default();
+    let player_one = create_player(&env, 1);
+    let player_two = create_player(&env, 1);
+
+    assert_eq!(
+        resolve_round_with_energy(
+            &player_one,
+            &player_two,
+            &GameAction::Capture,
+            &GameAction::Capture,
+        ),
+        0,
+    );
+}
+
+#[test]
+fn test_action_with_exact_energy_is_valid_before_cost_is_applied() {
+    let env = soroban_sdk::Env::default();
+    let player_one = create_player(&env, CAPTURE_COST);
+    let player_two = create_player(&env, 6);
+
+    assert_eq!(
+        resolve_round_with_energy(
+            &player_one,
+            &player_two,
+            &GameAction::Capture,
+            &GameAction::Recharge,
+        ),
+        1,
+    );
+}
+
+#[test]
+fn test_ai_never_selects_unaffordable_action() {
+    let env = soroban_sdk::Env::default();
+    let ai = create_player(&env, 0);
+
+    assert_eq!(choose_ai_action(&ai, 1, 1), GameAction::Recharge);
+}
+

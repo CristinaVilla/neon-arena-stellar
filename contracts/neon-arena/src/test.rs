@@ -546,3 +546,206 @@ fn test_expired_reveal_phase_awards_win_to_player_who_revealed() {
     assert_eq!(game_match.status, MatchStatus::Completed);
     assert_eq!(game_match.winner, Some(player_one));
 }
+
+#[test]
+fn test_unaffordable_capture_can_be_revealed_and_loses_round() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let contract_id = env.register(Contract, ());
+    let client = ContractClient::new(&env, &contract_id);
+
+    let admin = Address::generate(&env);
+    client.initialize(&admin);
+
+    let player_one = Address::generate(&env);
+    let player_two = Address::generate(&env);
+    let match_id = client.create_pvp_match(&player_one);
+    client.join_match(&match_id, &player_two);
+
+    // Three affordable Captures reduce player one's energy from 6 to 0.
+    // The fourth Capture must still reveal successfully and lose the round.
+    for round in 1u32..=4 {
+        let salt_one = BytesN::from_array(&env, &[round as u8; 32]);
+        let salt_two = BytesN::from_array(&env, &[(round + 10) as u8; 32]);
+
+        let commitment_one = env.as_contract(&contract_id, || {
+            calculate_commitment(
+                &env,
+                &contract_id,
+                match_id,
+                round,
+                &player_one,
+                1,
+                &salt_one,
+            )
+        });
+        let commitment_two = env.as_contract(&contract_id, || {
+            calculate_commitment(
+                &env,
+                &contract_id,
+                match_id,
+                round,
+                &player_two,
+                3,
+                &salt_two,
+            )
+        });
+
+        client.commit_action(&match_id, &player_one, &commitment_one);
+        client.commit_action(&match_id, &player_two, &commitment_two);
+        client.reveal_action(
+            &match_id,
+            &player_one,
+            &GameAction::Capture,
+            &salt_one,
+        );
+        client.reveal_action(
+            &match_id,
+            &player_two,
+            &GameAction::Recharge,
+            &salt_two,
+        );
+    }
+
+    let game_match = client.get_match(&match_id);
+    let fourth_round = game_match.round_history.get(3).unwrap();
+
+    assert_eq!(game_match.current_round, 5);
+    assert_eq!(fourth_round.player_one_valid, false);
+    assert_eq!(fourth_round.player_two_valid, true);
+    assert_eq!(fourth_round.winner, Some(player_two.clone()));
+    assert_eq!(fourth_round.player_one_energy, 0);
+    assert_eq!(fourth_round.player_two_energy, 10);
+}
+
+#[test]
+fn test_create_pve_match_and_resolve_ai_round() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let contract_id = env.register(Contract, ());
+    let client = ContractClient::new(&env, &contract_id);
+
+    let admin = Address::generate(&env);
+    client.initialize(&admin);
+
+    let human = Address::generate(&env);
+    let match_id = client.create_pve_match(&human);
+    let created_match = client.get_match(&match_id);
+
+    assert_eq!(created_match.mode, GameMode::Pve);
+    assert_eq!(created_match.status, MatchStatus::Active);
+    assert_eq!(created_match.players.len(), 2);
+    assert_eq!(created_match.players.get(1).unwrap().address, contract_id);
+
+    let salt = BytesN::from_array(&env, &[42u8; 32]);
+    let commitment = env.as_contract(&contract_id, || {
+        calculate_commitment(
+            &env,
+            &contract_id,
+            match_id,
+            1,
+            &human,
+            1,
+            &salt,
+        )
+    });
+
+    client.commit_action(&match_id, &human, &commitment);
+    assert_eq!(client.get_match(&match_id).round_phase, crate::types::RoundPhase::Reveal);
+
+    client.reveal_action(
+        &match_id,
+        &human,
+        &GameAction::Capture,
+        &salt,
+    );
+
+    let resolved_match = client.get_match(&match_id);
+    assert_eq!(resolved_match.current_round, 2);
+    assert_eq!(resolved_match.round_history.len(), 1);
+    assert_eq!(resolved_match.round_phase, crate::types::RoundPhase::Commit);
+    assert_eq!(resolved_match.players.get(0).unwrap().revealed_action, 0);
+    assert_eq!(resolved_match.players.get(1).unwrap().revealed_action, 0);
+}
+
+#[test]
+fn test_pve_match_completes_after_five_rounds() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let contract_id = env.register(Contract, ());
+    let client = ContractClient::new(&env, &contract_id);
+    let admin = Address::generate(&env);
+    client.initialize(&admin);
+
+    let human = Address::generate(&env);
+    let match_id = client.create_pve_match(&human);
+
+    for round in 1u32..=5 {
+        let salt = BytesN::from_array(&env, &[(round + 30) as u8; 32]);
+        let commitment = env.as_contract(&contract_id, || {
+            calculate_commitment(
+                &env,
+                &contract_id,
+                match_id,
+                round,
+                &human,
+                3,
+                &salt,
+            )
+        });
+
+        client.commit_action(&match_id, &human, &commitment);
+        client.reveal_action(
+            &match_id,
+            &human,
+            &GameAction::Recharge,
+            &salt,
+        );
+    }
+
+    let game_match = client.get_match(&match_id);
+    assert_eq!(game_match.status, MatchStatus::Completed);
+    assert_eq!(game_match.current_round, 5);
+    assert_eq!(game_match.round_history.len(), 5);
+}
+
+#[test]
+fn test_expired_pve_reveal_phase_awards_win_to_ai() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let contract_id = env.register(Contract, ());
+    let client = ContractClient::new(&env, &contract_id);
+    let admin = Address::generate(&env);
+    client.initialize(&admin);
+
+    let human = Address::generate(&env);
+    let match_id = client.create_pve_match(&human);
+    let salt = BytesN::from_array(&env, &[77u8; 32]);
+    let commitment = env.as_contract(&contract_id, || {
+        calculate_commitment(
+            &env,
+            &contract_id,
+            match_id,
+            1,
+            &human,
+            1,
+            &salt,
+        )
+    });
+
+    client.commit_action(&match_id, &human, &commitment);
+    let deadline = client.get_match(&match_id).phase_deadline;
+    env.ledger()
+        .with_mut(|ledger| ledger.sequence_number = deadline + 1);
+
+    client.expire_phase(&match_id);
+
+    let game_match = client.get_match(&match_id);
+    assert_eq!(game_match.status, MatchStatus::Completed);
+    assert_eq!(game_match.winner, Some(contract_id));
+}
+
