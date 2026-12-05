@@ -37,7 +37,24 @@ export async function createPvpMatch(address: string): Promise<string> {
   return result.unwrap().toString();
 }
 
-export async function getPvpMatch(
+export async function createPveMatch(address: string): Promise<string> {
+  if (!address) {
+    throw new Error('La dirección de la wallet es obligatoria.');
+  }
+
+  const client = createStellarClient(address);
+  const transaction = await client.create_pve_match({ creator: address });
+  const sentTransaction = await transaction.signAndSend();
+  const result = sentTransaction.result;
+
+  if (result.isErr()) {
+    throw new Error(result.unwrapErr().message);
+  }
+
+  return result.unwrap().toString();
+}
+
+export async function getGameMatch(
   address: string,
   matchId: string,
 ): Promise<GameMatch> {
@@ -79,7 +96,7 @@ export async function joinPvpMatch(
   }
 }
 
-export async function commitPvpAction(
+export async function commitGameAction(
   address: string,
   matchId: string,
   commitment: Uint8Array,
@@ -106,7 +123,7 @@ export async function commitPvpAction(
   }
 }
 
-export async function revealPvpAction(
+export async function revealGameAction(
   address: string,
   matchId: string,
   action: GameAction,
@@ -141,7 +158,7 @@ export async function revealPvpAction(
  * This operation is permissionless in the contract:
  * any connected wallet can submit it.
  */
-export async function expirePvpPhase(
+export async function expireGamePhase(
   address: string,
   matchId: string,
 ): Promise<void> {
