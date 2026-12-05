@@ -67,7 +67,10 @@ pub fn calculate_commitment(
 #[cfg(test)]
 mod test {
     use super::*;
-    use soroban_sdk::{testutils::Address as AddressTestUtils, Address};
+    use soroban_sdk::{
+        testutils::Address as AddressTestUtils,
+        String,
+    };
 
     #[test]
     fn test_commitment_is_deterministic() {
@@ -189,5 +192,56 @@ mod test {
         assert_ne!(original, different_action);
         assert_ne!(original, different_salt);
         assert_ne!(original, different_contract);
+    }
+
+    #[test]
+    fn test_commitment_matches_typescript_fixture() {
+        let env = Env::default();
+
+        let contract_id = Address::from_string(
+            &String::from_str(
+                &env,
+                "CBIC775G7YIPAOZ63JVWNGDO3W2P4DW2H5AMTZ5KALG2K2LBWFIFXITV",
+            ),
+        );
+
+        let player = Address::from_string(
+            &String::from_str(
+                &env,
+                "CBIC775G7YIPAOZ63JVWNGDO3W2P4DW2H5AMTZ5KALG2K2LBWFIFXITV",
+            ),
+        );
+
+        let salt = BytesN::from_array(
+            &env,
+            &[
+                0, 1, 2, 3, 4, 5, 6, 7,
+                8, 9, 10, 11, 12, 13, 14, 15,
+                16, 17, 18, 19, 20, 21, 22, 23,
+                24, 25, 26, 27, 28, 29, 30, 31,
+            ],
+        );
+
+        let actual = calculate_commitment(
+            &env,
+            &contract_id,
+            42,
+            1,
+            &player,
+            1,
+            &salt,
+        );
+
+        let expected = BytesN::from_array(
+            &env,
+            &[
+                0xdc, 0x77, 0x9d, 0x09, 0xe7, 0x23, 0x77, 0x8e,
+                0x08, 0xa2, 0xe7, 0xda, 0x4c, 0xf6, 0x11, 0xd7,
+                0x70, 0x7b, 0x44, 0xe2, 0x4b, 0x4a, 0x00, 0x0d,
+                0xda, 0x8c, 0x09, 0xe5, 0x91, 0xe3, 0x57, 0x4d,
+            ],
+        );
+
+        assert_eq!(actual, expected);
     }
 }
