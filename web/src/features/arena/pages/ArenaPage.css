@@ -618,6 +618,142 @@
   opacity: 0.55;
 }
 
+/* Costo de las acciones */
+
+.arena-action-cost {
+  margin-top: 4px;
+  color: var(--color-primary) !important;
+  font-size: 10px !important;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+
+/* Historial de rondas */
+
+.arena-history {
+  width: min(100%, 900px);
+  margin: 32px auto;
+}
+
+.arena-round-card {
+  margin-bottom: 16px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.arena-round-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.arena-round-header h3 {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.arena-round-winner {
+  color: var(--color-primary);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-align: right;
+}
+
+.arena-round-players {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.arena-round-player {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.arena-round-player > span:first-child {
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.arena-round-player > strong {
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.arena-round-player small {
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.arena-round-valid,
+.arena-round-invalid {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.arena-round-valid {
+  color: var(--color-accent);
+}
+
+.arena-round-invalid {
+  color: #ff7777;
+}
+
+.arena-round-result {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.arena-final-winner {
+  font-size: 24px;
+  letter-spacing: 1px;
+}
+
+.arena-winner > span {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .arena-round-players {
+    grid-template-columns: 1fr;
+  }
+
+  .arena-round-card {
+    padding: 14px;
+  }
+
+  .arena-round-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .arena-round-winner {
+    text-align: left;
+  }
+}
 
 @media (max-width: 600px) {
   .arena-page {

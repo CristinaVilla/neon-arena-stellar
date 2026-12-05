@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 
 import { useVarial } from '../../wallet/hooks/useVarial';
-import { createPvpMatch } from '../services/matchService';
+import { createPveMatch, createPvpMatch } from '../services/matchService';
 
 import zaraImage from '../../../assets/characters/zara.png';
 import axelImage from '../../../assets/characters/axel.png';
@@ -40,7 +40,7 @@ function MatchSetupPage() {
     const [matchError, setMatchError] = useState<string | null>(null);
 
     const handleStartMatch = async () => {
-        if (!isPvp || !wallet.connected || !wallet.address || !isTestnet) {
+        if (!wallet.connected || !wallet.address || !isTestnet || !validMode) {
             return;
         }
 
@@ -48,7 +48,9 @@ function MatchSetupPage() {
         setMatchError(null);
 
         try {
-            const matchId = await createPvpMatch(wallet.address);
+            const matchId = isPvp
+                ? await createPvpMatch(wallet.address)
+                : await createPveMatch(wallet.address);
 
             navigate(`/arena/${matchId}`);
         } catch (error) {
@@ -265,8 +267,7 @@ function MatchSetupPage() {
                                 isCreatingMatch ||
                                 wallet.loading ||
                                 !wallet.connected ||
-                                !isTestnet ||
-                                !isPvp
+                                !isTestnet
                             }
                             onClick={() => void handleStartMatch()}
                         >
@@ -277,11 +278,6 @@ function MatchSetupPage() {
                             <Zap size={18} />
                         </button>
 
-                        {!isPvp && (
-                            <p className="setup-coming-soon">
-                                {t('setup.pveComingSoon', 'El modo PvE estará disponible próximamente.')}
-                            </p>
-                        )}
                     </section>
                 </div>
             </section>

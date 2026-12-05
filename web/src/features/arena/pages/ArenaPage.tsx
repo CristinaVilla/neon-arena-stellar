@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -16,12 +15,13 @@ import { useVarial } from '../../wallet/hooks/useVarial';
 import { getLatestLedgerSequence } from '../../../services/stellar/stellarClient';
 
 import {
-  commitPvpAction,
+  commitGameAction,
+  createPveMatch,
   createPvpMatch,
-  expirePvpPhase,
-  getPvpMatch,
+  expireGamePhase,
+  getGameMatch,
   joinPvpMatch,
-  revealPvpAction,
+  revealGameAction,
 } from '../services/matchService';
 
 import {
@@ -49,23 +49,27 @@ const ACTIONS: Array<{
   id: CommitmentAction;
   label: string;
   description: string;
+  costLabel: string;
 }> = [
-  {
-    id: 'Capture',
-    label: 'CAPTURE',
-    description: 'Acción ofensiva',
-  },
-  {
-    id: 'Shield',
-    label: 'SHIELD',
-    description: 'Acción defensiva',
-  },
-  {
-    id: 'Recharge',
-    label: 'RECHARGE',
-    description: 'Recuperar energía',
-  },
-];
+    {
+      id: 'Capture',
+      label: 'CAPTURE',
+      description: 'Acción ofensiva',
+      costLabel: 'COSTO: 2 ENERGÍA',
+    },
+    {
+      id: 'Shield',
+      label: 'SHIELD',
+      description: 'Acción defensiva',
+      costLabel: 'COSTO: 1 ENERGÍA',
+    },
+    {
+      id: 'Recharge',
+      label: 'RECHARGE',
+      description: 'Recuperar energía',
+      costLabel: 'COSTO: 0 · RECUPERA 3',
+    },
+  ];
 
 function shortAddress(address: string): string {
   return `${address.slice(0, 6)}...${address.slice(-6)}`;
@@ -82,6 +86,39 @@ function getStatusLabel(status: GameMatch['status']): string {
     case 'Cancelled':
       return 'Partida cancelada';
   }
+}
+function getActionLabel(action: GameAction): string {
+  switch (action.tag) {
+    case 'Capture':
+      return 'CAPTURE';
+    case 'Shield':
+      return 'SHIELD';
+    case 'Recharge':
+      return 'RECHARGE';
+  }
+}
+
+function getPlayerLabel(
+  address: string | null | undefined,
+  players: GameMatch['players'],
+): string {
+  if (!address) {
+    return 'EMPATE';
+  }
+
+  if (address === STELLAR_CONFIG.contractId) {
+    return 'NEON AI';
+  }
+
+  const index = players.findIndex(
+    (player) => player.address === address,
+  );
+
+  if (index === -1) {
+    return shortAddress(address);
+  }
+
+  return `JUGADOR ${index + 1}`;
 }
 
 function toGameAction(action: CommitmentAction): GameAction {
@@ -201,7 +238,7 @@ function ArenaPage() {
       throw new Error('No se encontró el identificador de la partida.');
     }
 
-    return getPvpMatch(wallet.address, matchId);
+    return getGameMatch(wallet.address, matchId);
   }, [matchId, wallet.address]);
 
   const refreshMatch = useCallback(async () => {
@@ -232,7 +269,10 @@ function ArenaPage() {
     setRematchError(null);
 
     try {
-      const newMatchId = await createPvpMatch(wallet.address);
+      const newMatchId =
+        match?.mode.tag === 'Pve'
+          ? await createPveMatch(wallet.address)
+          : await createPvpMatch(wallet.address);
 
       navigate(`/arena/${newMatchId}`);
     } catch (error) {
@@ -321,7 +361,7 @@ function ArenaPage() {
         hexToBytes(secret.salt),
       );
 
-      await commitPvpAction(
+      await commitGameAction(
         wallet.address,
         matchId,
         commitment,
@@ -373,7 +413,7 @@ function ArenaPage() {
         throw new Error('El secreto guardado pertenece a otra ronda.');
       }
 
-      await revealPvpAction(
+      await revealGameAction(
         wallet.address,
         matchId,
         toGameAction(secret.action),
@@ -382,13 +422,9 @@ function ArenaPage() {
 
       const updatedMatch = await refreshMatch();
 
-      const ownPlayer = updatedMatch.players.find(
-        (player) => player.address === wallet.address,
-      );
-
-      if (ownPlayer && ownPlayer.revealed_action !== 0) {
-        localStorage.removeItem(key);
-      }
+      // The contract accepted and verified this reveal, so the local secret
+      // is no longer needed (whether PvP is waiting or PvE resolved instantly).
+      localStorage.removeItem(key);
 
       setActionSuccess(
         updatedMatch.current_round !== match.current_round
@@ -431,7 +467,7 @@ function ArenaPage() {
         );
       }
 
-      await expirePvpPhase(wallet.address, matchId);
+      await expireGamePhase(wallet.address, matchId);
 
       await refreshMatch();
       await refreshLedger();
@@ -621,8 +657,7 @@ function ArenaPage() {
 
   const canPlay =
     isPlayer &&
-    match.status.tag === 'Active' &&
-    match.mode.tag === 'Pvp';
+    match.status.tag === 'Active';
 
   const canCommit =
     canPlay &&
@@ -765,7 +800,11 @@ function ArenaPage() {
 
             <div className="arena-player-info">
               <strong>
-                {index === 0 ? 'JUGADOR 1' : 'JUGADOR 2'}
+                {match.mode.tag === 'Pve' && index === 1
+                  ? 'NEON AI'
+                  : index === 0
+                    ? 'JUGADOR 1'
+                    : 'JUGADOR 2'}
                 {player.address === wallet.address ? ' (VOS)' : ''}
               </strong>
               <span>{shortAddress(player.address)}</span>
@@ -828,9 +867,8 @@ function ArenaPage() {
             <div className="arena-action-grid">
               {ACTIONS.map((action) => (
                 <button
-                  className={`arena-action-card ${
-                    selectedAction === action.id ? 'is-selected' : ''
-                  }`}
+                  className={`arena-action-card ${selectedAction === action.id ? 'is-selected' : ''
+                    }`}
                   key={action.id}
                   type="button"
                   disabled={
@@ -850,6 +888,9 @@ function ArenaPage() {
 
                   <strong>{action.label}</strong>
                   <span>{action.description}</span>
+                  <span className="arena-action-cost">
+                    {action.costLabel}
+                  </span>
                 </button>
               ))}
             </div>
@@ -867,11 +908,13 @@ function ArenaPage() {
 
               <div>
                 <LockKeyhole size={18} />
-                <span>JUGADOR 2</span>
+                <span>{match.mode.tag === 'Pve' ? 'NEON AI' : 'JUGADOR 2'}</span>
                 <strong>
-                  {match.players[1]?.commitment
-                    ? 'CONFIRMADO'
-                    : 'PENDIENTE'}
+                  {match.mode.tag === 'Pve'
+                    ? 'AUTOMÁTICA'
+                    : match.players[1]?.commitment
+                      ? 'CONFIRMADO'
+                      : 'PENDIENTE'}
                 </strong>
               </div>
             </div>
@@ -958,11 +1001,104 @@ function ArenaPage() {
         )}
       </section>
 
+      {/* Historial de rondas */}
+      {(match.round_history ?? []).length > 0 && (
+        <section className="arena-history">
+          <div className="arena-section-heading">
+            <Eye size={20} />
+            <h2>HISTORIAL DE RONDAS</h2>
+          </div>
+
+          {(match.round_history ?? []).map((round) => (
+            <article
+              className="arena-round-card"
+              key={round.round}
+            >
+              <div className="arena-round-header">
+                <h3>RONDA {round.round}</h3>
+
+                <strong className="arena-round-winner">
+                  {round.winner
+                    ? `${getPlayerLabel(round.winner, match.players)} GANÓ`
+                    : 'EMPATE'}
+                </strong>
+              </div>
+
+              <div className="arena-round-players">
+                <div className="arena-round-player">
+                  <span>JUGADOR 1</span>
+
+                  <strong>
+                    {getActionLabel(round.player_one_action)}
+                  </strong>
+
+                  <span
+                    className={
+                      round.player_one_valid
+                        ? 'arena-round-valid'
+                        : 'arena-round-invalid'
+                    }
+                  >
+                    {round.player_one_valid
+                      ? 'JUGADA VÁLIDA'
+                      : 'SIN ENERGÍA SUFICIENTE'}
+                  </span>
+
+                  <small>
+                    Energía restante: {round.player_one_energy}
+                  </small>
+                </div>
+
+                <div className="arena-round-player">
+                  <span>JUGADOR 2</span>
+
+                  <strong>
+                    {getActionLabel(round.player_two_action)}
+                  </strong>
+
+                  <span
+                    className={
+                      round.player_two_valid
+                        ? 'arena-round-valid'
+                        : 'arena-round-invalid'
+                    }
+                  >
+                    {round.player_two_valid
+                      ? 'JUGADA VÁLIDA'
+                      : 'SIN ENERGÍA SUFICIENTE'}
+                  </span>
+
+                  <small>
+                    Energía restante: {round.player_two_energy}
+                  </small>
+                </div>
+              </div>
+
+              <div className="arena-round-result">
+                {round.winner
+                  ? `Ganador de la ronda: ${getPlayerLabel(
+                    round.winner,
+                    match.players,
+                  )}`
+                  : 'La ronda terminó en empate.'}
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
+
       {/* Resultado de la partida */}
       {match.winner && (
         <section className="arena-winner">
-          <h2>GANADOR</h2>
-          <p>{shortAddress(match.winner)}</p>
+          <h2>¡PARTIDA FINALIZADA!</h2>
+
+          <p className="arena-final-winner">
+            {getPlayerLabel(match.winner, match.players)}
+          </p>
+
+          <span>
+            {shortAddress(match.winner)}
+          </span>
         </section>
       )}
 
@@ -982,13 +1118,14 @@ function ArenaPage() {
 
       {/* Volver a jugar */}
       {(match.status.tag === 'Completed' ||
-        match.status.tag === 'Cancelled') &&
-        match.mode.tag === 'Pvp' && (
+        match.status.tag === 'Cancelled') && (
           <section className="arena-rematch">
             <h2>¿LISTO PARA OTRA PARTIDA?</h2>
 
             <p>
-              Creá una nueva partida y desafiá nuevamente a otro jugador.
+              {match.mode.tag === 'Pvp'
+                ? 'Creá una nueva partida y desafiá nuevamente a otro jugador.'
+                : 'Volvé a la arena para enfrentarte otra vez a NEON AI.'}
             </p>
 
             <button
