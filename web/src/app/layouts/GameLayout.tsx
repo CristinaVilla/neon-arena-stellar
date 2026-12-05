@@ -23,9 +23,6 @@ function GameLayout() {
             {t('navigation.modes')}
           </NavLink>
 
-          <NavLink to="/leaderboard">
-            {t('navigation.leaderboard')}
-          </NavLink>
         </nav>
 
         <div className="game-header-actions">
