@@ -327,6 +327,14 @@
                   },
                   {
                     "key": {
+                      "symbol": "round_history"
+                    },
+                    "val": {
+                      "vec": []
+                    }
+                  },
+                  {
+                    "key": {
                       "symbol": "round_phase"
                     },
                     "val": {
@@ -411,7 +419,7 @@
           },
           "ext": "v0"
         },
-        "live_until": 4095
+        "live_until": 120000
       },
       {
         "entry": {
@@ -545,7 +553,7 @@
           },
           "ext": "v0"
         },
-        "live_until": 4095
+        "live_until": 120000
       }
     ]
   },

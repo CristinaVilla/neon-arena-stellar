@@ -355,6 +355,91 @@
                   },
                   {
                     "key": {
+                      "symbol": "round_history"
+                    },
+                    "val": {
+                      "vec": [
+                        {
+                          "map": [
+                            {
+                              "key": {
+                                "symbol": "player_one_action"
+                              },
+                              "val": {
+                                "vec": [
+                                  {
+                                    "symbol": "Capture"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "key": {
+                                "symbol": "player_one_energy"
+                              },
+                              "val": {
+                                "u32": 4
+                              }
+                            },
+                            {
+                              "key": {
+                                "symbol": "player_one_valid"
+                              },
+                              "val": {
+                                "bool": true
+                              }
+                            },
+                            {
+                              "key": {
+                                "symbol": "player_two_action"
+                              },
+                              "val": {
+                                "vec": [
+                                  {
+                                    "symbol": "Recharge"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "key": {
+                                "symbol": "player_two_energy"
+                              },
+                              "val": {
+                                "u32": 9
+                              }
+                            },
+                            {
+                              "key": {
+                                "symbol": "player_two_valid"
+                              },
+                              "val": {
+                                "bool": true
+                              }
+                            },
+                            {
+                              "key": {
+                                "symbol": "round"
+                              },
+                              "val": {
+                                "u32": 1
+                              }
+                            },
+                            {
+                              "key": {
+                                "symbol": "winner"
+                              },
+                              "val": {
+                                "address": "CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHK3M"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "key": {
                       "symbol": "round_phase"
                     },
                     "val": {
@@ -437,7 +522,7 @@
           },
           "ext": "v0"
         },
-        "live_until": 4095
+        "live_until": 120000
       },
       {
         "entry": {
@@ -591,7 +676,7 @@
           },
           "ext": "v0"
         },
-        "live_until": 4095
+        "live_until": 120000
       }
     ]
   },
