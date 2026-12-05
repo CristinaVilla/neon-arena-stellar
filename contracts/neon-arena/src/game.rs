@@ -46,11 +46,42 @@ pub fn apply_energy(player: &mut PlayerState, action: &GameAction) -> Result<(),
     Ok(())
 }
 
-/// Resolves a round and returns:
-/// 0 = draw, 1 = player one wins, 2 = player two wins.
-pub fn resolve_round(player_one_action: &GameAction, player_two_action: &GameAction) -> u32 {
+/// Resolves a round.
+///
+/// Returns:
+/// 0 = draw
+/// 1 = player one wins
+/// 2 = player two wins
+///
+/// An unaffordable action loses the round.
+/// If both actions are unaffordable, the round is a draw.
+pub fn resolve_round_with_energy(
+    player_one: &PlayerState,
+    player_two: &PlayerState,
+    player_one_action: &GameAction,
+    player_two_action: &GameAction,
+) -> u32 {
+    let player_one_valid =
+        validate_action(player_one, player_one_action).is_ok();
+
+    let player_two_valid =
+        validate_action(player_two, player_two_action).is_ok();
+
+    match (player_one_valid, player_two_valid) {
+        (false, false) => 0,
+        (false, true) => 2,
+        (true, false) => 1,
+        (true, true) => resolve_round(player_one_action, player_two_action),
+    }
+}
+
+/// Resolves a round using the action rules.
+pub fn resolve_round(
+    player_one_action: &GameAction,
+    player_two_action: &GameAction,
+) -> u32 {
     match (player_one_action, player_two_action) {
-        (GameAction::Capture, GameAction::Shield) => 2,
+       (GameAction::Capture, GameAction::Shield) => 2,
         (GameAction::Shield, GameAction::Capture) => 1,
 
         (GameAction::Capture, GameAction::Recharge) => 1,
@@ -60,8 +91,22 @@ pub fn resolve_round(player_one_action: &GameAction, player_two_action: &GameAct
     }
 }
 
+/// Chooses a deterministic action for the PvE opponent.
+///
+/// The choice depends only on on-chain match state, so every validator
+/// reaches the same result. The AI never selects an action it cannot afford.
+pub fn choose_ai_action(ai: &PlayerState, match_id: u64, round: u32) -> GameAction {
+    let strategy = match_id.wrapping_add(u64::from(round)) % 3;
+
+    match strategy {
+        0 if ai.energy >= CAPTURE_COST => GameAction::Capture,
+        1 if ai.energy >= SHIELD_COST => GameAction::Shield,
+        _ => GameAction::Recharge,
+    }
+}
+
 /// Determines the match winner based on rounds won.
-/// None represents a draw.
+/// 0 represents a draw.
 pub fn determine_winner(player_one_rounds: u32, player_two_rounds: u32) -> u32 {
     if player_one_rounds > player_two_rounds {
         1
